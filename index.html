@@ -1,0 +1,703 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsversion='3' b:responsive='true' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2004/b' xmlns:data='http://www.google.com/2004/data' xmlns:expr='http://www.google.com/2004/data-expr'>
+<head>
+    <meta charset='UTF-8' />
+    <meta content='width=device-width, initial-scale=1.0' name='viewport' />
+    <title>Handi Restaurant - Ultra Modern Menu</title>
+
+    <b:skin><![CDATA[
+        /* --- CORE SETTINGS --- */
+        body { margin: 0; padding: 0; font-family: 'Poppins', sans-serif; overflow-x: hidden; color: #1e293b; background: #f8fafc; }
+        .navbar, .header-outer, .footer-outer, .sidebar-wrapper { display: none !important; }
+        .status-msg-wrap, .blog-pager { display: none !important; }
+
+        /* HIDE LAYOUT HELPERS ON FRONTEND */
+        #menu-data-container {
+            height: 0; overflow: hidden; opacity: 0; visibility: hidden; position: absolute; top: 0; left: 0; z-index: -1;
+        }
+    ]]></b:skin>
+
+    <script src='https://cdn.tailwindcss.com'></script>
+    <link href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css' rel='stylesheet' />
+    <link href='https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&amp;display=swap' rel='stylesheet' />
+
+    <style>
+        /* Body Background */
+        body {
+            background-image: radial-gradient(at 0% 0%, #e0e7ff 0, transparent 40%), radial-gradient(at 100% 100%, #fef9c3 0, transparent 45%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* --- MODERN ANIMATED HEADER LOGO --- */
+        .handi-animated-logo {
+            font-size: 3.5rem;
+            font-weight: 950;
+            text-transform: uppercase;
+            font-style: italic;
+            letter-spacing: -3px;
+            background: linear-gradient(to right, #4f46e5, #db2777, #f59e0b, #4f46e5);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+            display: inline-block;
+            text-shadow: 0 10px 30px rgba(79, 70, 229, 0.2);
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        /* UI Elements */
+        .glass-ui {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-bottom: 1px solid rgba(255,255,255,0.5);
+        }
+
+        /* --- MODERN ANIMATED BUTTONS --- */
+        .category-btn {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 28px;
+            border-radius: 9999px; /* Pill shape */
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            z-index: 1;
+            font-size: 0.75rem; /* Text xs size */
+        }
+
+        /* Sliding Gradient Effect */
+        .category-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 0%; height: 100%;
+            background: linear-gradient(135deg, #6366f1, #a855f7); /* Indigo to Purple */
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: -1;
+            border-radius: 9999px;
+        }
+
+        .category-btn:hover::before,
+        .category-btn.active-tab::before {
+            width: 100%;
+        }
+
+        .category-btn:hover,
+        .category-btn.active-tab {
+            color: white !important;
+            border-color: transparent;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        /* --- FOOD CARD & ITEM NAME ANIMATION --- */
+        .food-card {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(15px);
+            border-radius: 2rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .food-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: #fff;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            border-color: #fff;
+        }
+
+        /* Modern Item Name Style */
+        .item-title-modern {
+            font-size: 1.125rem; /* lg */
+            font-weight: 800;
+            color: #1e293b;
+            transition: all 0.3s ease;
+            position: relative;
+            display: inline-block;
+            background: linear-gradient(90deg, #1e293b, #334155);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Name Animation on Card Hover */
+        .food-card:hover .item-title-modern {
+            background: linear-gradient(90deg, #4f46e5, #db2777); /* Animated Gradient Color */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transform: translateX(5px); /* Slight move right */
+        }
+
+        /* Search Bar Animation */
+        .search-input:focus {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+            transform: scale(1.02);
+            border-color: #818cf8;
+        }
+
+        /* Footer */
+        .signature-footer {
+            background: #fff; position: relative; margin-top: 100px; padding: 60px 20px 100px 20px;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.05); overflow: hidden;
+        }
+        .footer-graphic {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 120px; z-index: 1; pointer-events: none;
+        }
+        .profile-circle {
+            width: 180px; height: 180px; border-radius: 50%; border: 8px solid #FFC107; background: #f1f5f9;
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .info-icon { color: #FFC107; margin-right: 10px; width: 20px; }
+        .social-box {
+            width: 40px; height: 40px; background: #FFC107; display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 18px; transition: 0.3s; border-radius: 4px;
+        }
+        .social-box:hover { background: #000; color: #FFC107; transform: translateY(-3px); }
+        .brand-hex {
+            width: 50px; height: 50px; background: #FFC107;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: bold; font-size: 24px; margin-bottom: 10px;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .animate-item { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .qr-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(245, 158, 11, 0.12));
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        .qr-frame {
+            background: #fff;
+            border-radius: 1.5rem;
+            padding: 12px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+        .qr-title {
+            letter-spacing: 0.2em;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- MENU MANAGER (LAYOUT TAB) -->
+    <div id='menu-data-container'>
+        <b:section class='menu-manager' id='Menu_Manager_Zone' showaddelement='yes'>
+            <b:widget id='Text1' locked='false' title='Menu Item Example' type='Text'>
+                <b:includable id='main'>
+                    <div class='menu-widget-item'>
+                        <h2 class='w-title'><data:title/></h2>
+                        <div class='w-content'><data:content/></div>
+                    </div>
+                </b:includable>
+            </b:widget>
+        </b:section>
+    </div>
+
+    <!-- STATIC VISIBLE HEADER WITH SEARCH -->
+    <header class='pt-16 pb-8 text-center sticky top-0 z-[100] glass-ui shadow-sm px-4'>
+        <div class='handi-animated-logo'>Handi Restaurant</div>
+        <div class='flex items-center justify-center gap-2 mt-2 opacity-60 mb-6'>
+            <span class='h-[1px] w-8 bg-slate-400'></span>
+            <p class='text-xs text-slate-500 font-bold uppercase tracking-[0.5em] animate-pulse'>Jaipur</p>
+            <span class='h-[1px] w-8 bg-slate-400'></span>
+        </div>
+
+        <!-- MODERN SEARCH BAR -->
+        <div class="relative max-w-md mx-auto">
+            <input type="text" id="searchInput" placeholder="Search Paneer, Chicken, etc..."
+                   class="search-input w-full bg-white/60 border border-slate-200 rounded-full py-3.5 px-12 text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all duration-300"
+                   onkeyup="searchMenu()" />
+            <i class="fas fa-search absolute left-5 top-4 text-indigo-400 text-lg"></i>
+            <button class="absolute right-2 top-2 bg-indigo-100 p-2 rounded-full text-indigo-600 hover:bg-indigo-600 hover:text-white transition-all" onclick="searchMenu()">
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Categories -->
+    <nav class='sticky top-[200px] z-40 overflow-x-auto no-scrollbar py-4 bg-white/30 backdrop-blur-md border-b border-white/50'>
+        <div class='flex gap-3 px-6 max-w-5xl mx-auto whitespace-nowrap' id='category-list'>
+            <button class='category-btn active-tab' onclick='filterMenu("all", this)'>All Items</button>
+            <button class='category-btn' onclick='filterMenu("veg", this)'>Pure Veg</button>
+            <button class='category-btn' onclick='filterMenu("chicken", this)'>Chicken</button>
+            <button class='category-btn' onclick='filterMenu("mutton", this)'>Mutton</button>
+            <button class='category-btn' onclick='filterMenu("bread", this)'>Breads</button>
+            <button class='category-btn' onclick='filterMenu("drinks", this)'>Drinks</button>
+        </div>
+    </nav>
+
+    <!-- Menu Grid -->
+    <main class='max-w-6xl mx-auto p-6 pb-40'>
+        <div class='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8' id='menu-grid'></div>
+    </main>
+
+    <!-- Floating Bill Bar -->
+    <div class='fixed bottom-0 left-0 w-full glass-ui p-6 translate-y-full transition-transform duration-500 z-50 rounded-t-3xl border-t border-white/60 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]' id='billing-bar'>
+        <div class='max-w-4xl mx-auto flex items-center justify-between'>
+            <div>
+                <p class='text-[10px] font-bold text-slate-400 uppercase tracking-widest'>Total Pay</p>
+                <p class='text-4xl font-black text-indigo-900'>₹<span id='grand-total'>0</span></p>
+            </div>
+            <button class='bg-yellow-400 text-black px-10 py-4 rounded-full font-black shadow-lg hover:bg-black hover:text-white transition-all uppercase text-sm' onclick='openBill()'>
+                VIEW CART <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Bill Modal -->
+    <div class='fixed inset-0 bg-slate-900/60 backdrop-blur-md hidden z-[60] flex items-center justify-center p-4' id='bill-modal'>
+        <div class='bg-white w-full max-w-md rounded-3xl p-8 max-h-[85vh] overflow-y-auto relative shadow-2xl'>
+            <button class='absolute top-6 right-6 text-3xl text-slate-300 hover:text-red-500' onclick='closeBill()'>&times;</button>
+            <h2 class='text-2xl font-black text-indigo-900 uppercase mb-6'>Your Order</h2>
+            <div class='space-y-4 mb-8' id='cart-items-list'></div>
+
+            <div class='bg-slate-50 p-6 rounded-2xl mb-6 flex justify-between items-center'>
+                <span class="font-bold text-slate-500 uppercase text-sm">Total</span>
+                <span class='text-3xl font-black text-indigo-900'>₹<span id='modal-total'>0</span></span>
+            </div>
+
+            <div class='hidden text-center mb-6 qr-card rounded-2xl p-5' id='qr-section'>
+                <p class="text-xs font-bold text-slate-500 uppercase qr-title mb-3">Scan &amp; Pay</p>
+                <div class="qr-frame inline-flex items-center justify-center mb-4">
+                    <img alt='QR Code' class='w-48 h-48 object-contain' id='upi-qr' src='' />
+                </div>
+                <p class="text-[11px] font-semibold text-slate-500 mb-3">Mobile number डालकर WhatsApp पर bill भेजें</p>
+                <div class="flex gap-2">
+                    <input class="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none" id="cust-mobile" placeholder="Mobile Number" type="tel" />
+                    <button class="bg-green-500 text-white w-12 rounded-xl text-xl shadow-md hover:bg-green-600 transition-all" onclick="shareToWhatsApp()"><i class="fab fa-whatsapp"></i></button>
+                </div>
+            </div>
+
+            <button class='w-full bg-indigo-900 text-white py-5 rounded-2xl font-bold text-lg shadow-xl' id='pay-btn' onclick='generateQR()'>Confirm &amp; Pay</button>
+            <button class='w-full mt-4 text-slate-400 text-xs font-bold uppercase' onclick='clearCart()'>Clear Cart</button>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="signature-footer">
+        <div class="footer-graphic">
+            <svg preserveAspectRatio="none" viewBox="0 0 1440 320" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
+                <path fill="#111827" fill-opacity="1" d="M0,320L0,160L60,165C120,170,240,180,360,200C480,220,600,260,720,280L1440,320L0,320Z"></path>
+                <path fill="#FFC107" fill-opacity="1" d="M0,220 C150,220 300,280 500,280 L1440,280 L1440,320 L500,320 C300,320 150,260 0,260 Z"></path>
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center md:items-start justify-between relative z-10 gap-10">
+            <div class="flex-shrink-0">
+                <div class="profile-circle">
+                    <i class="fas fa-utensils text-6xl text-slate-300"></i>
+                </div>
+            </div>
+            <div class="flex-1 text-center md:text-left pt-4">
+                <h2 class="text-3xl font-bold text-slate-800 uppercase tracking-wide">Handi <span class="text-yellow-500 font-light">Restaurant</span></h2>
+                <p class="text-slate-500 text-lg mb-6">Authentic Jaipur Cuisines</p>
+                <div class="space-y-3 text-slate-600 text-sm font-medium">
+                    <div class="flex items-center justify-center md:justify-start"><i class="fas fa-phone-alt info-icon"></i> <span>+91 9649438725</span></div>
+                    <div class="flex items-center justify-center md:justify-start"><i class="fas fa-envelope info-icon"></i> <span>contact@handirestaurant.com</span></div>
+                    <div class="flex items-center justify-center md:justify-start"><i class="fas fa-map-marker-alt info-icon"></i> <span>M.I. Road, Jaipur</span></div>
+                </div>
+            </div>
+            <div class="text-center md:text-right pt-4">
+                <div class="flex flex-col items-center md:items-end">
+                    <div class="brand-hex"><i class="fas fa-crown"></i></div>
+                    <h3 class="text-xl font-bold text-slate-800 uppercase">Handi Brand</h3>
+                    <div class="flex gap-2 mt-4">
+                        <a href="#" class="social-box"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-box"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-box"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script type='text/javascript'>
+    //<![CDATA[
+        const UPI_ID = "8058774035@ybl";
+        const REVIEW_LINK = "https://share.google/sO2E5w6l0FDdb1MBN";
+
+        const defaultMenu = [
+            // --- VEG SOUPS ---
+            { id: 1, en: "Veg Hot & Sour", hi: "वेज हॉट एंड सोर", price: 100, cat: "Veg Soups", type: "veg", img: "https://images.unsplash.com/photo-1547592166-23ac45744acd?q=80&w=400" },
+            { id: 2, en: "Veg Manchow", hi: "वेज मनचाऊ", price: 120, cat: "Veg Soups", type: "veg", img: "https://images.unsplash.com/photo-1613844237701-8f3664fc2393?q=80&w=400" },
+            { id: 3, en: "Lemon Coriander", hi: "लेमन कोरिएंडर", price: 120, cat: "Veg Soups", type: "veg", img: "https://images.unsplash.com/photo-1541832676-9b763b0239ab?q=80&w=400" },
+            { id: 4, en: "Sweet Corn", hi: "स्वीट कॉर्न", price: 120, cat: "Veg Soups", type: "veg", img: "https://images.unsplash.com/photo-1625398407796-82650a8c135f?q=80&w=400" },
+            { id: 5, en: "Mushroom Soup", hi: "मशरूम सूप", price: 120, cat: "Veg Soups", type: "veg", img: "https://images.unsplash.com/photo-1533777324565-a040eb52facd?q=80&w=400" },
+
+            // --- NON-VEG SOUPS ---
+            { id: 6, en: "Chicken Hot & Sour", hi: "चिकन हॉट एंड सोर", price: 150, cat: "Non-Veg Soups", type: "non-veg", img: "https://images.unsplash.com/photo-1626200417240-594248555986?q=80&w=400" },
+            { id: 7, en: "Chicken Manchow", hi: "चिकन मनचाऊ", price: 150, cat: "Non-Veg Soups", type: "non-veg", img: "https://images.unsplash.com/photo-1583000292278-593633b6a7fb?q=80&w=400" },
+            { id: 8, en: "Mutton Soup", hi: "मटन सूप", price: 150, cat: "Non-Veg Soups", type: "non-veg", img: "https://images.unsplash.com/photo-1547592115-f59af4743a45?q=80&w=400" },
+
+            // --- VEG STARTERS & DRYANS ---
+            { id: 9, en: "Paneer Tikka", hi: "पनीर टिक्का", price: 240, cat: "Veg Starters", type: "veg", img: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?q=80&w=400" },
+            { id: 10, en: "Mushroom Tikka", hi: "मशरूम टिक्का", price: 250, cat: "Veg Starters", type: "veg", img: "https://images.unsplash.com/photo-1631452180539-96adc7d7b6f4?q=80&w=400" },
+            { id: 11, en: "Mirch Fried", hi: "मिर्च फ्राइड", price: 30, cat: "Veg Starters", type: "veg", img: "https://images.unsplash.com/photo-1601648764658-cf37e8c89b70?q=80&w=400" },
+            { id: 12, en: "Tandoori Tikka (Masala)", hi: "तंदूरी टिक्का (मसाला)", price: 230, cat: "Veg Dryans", type: "veg", img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?q=80&w=400" },
+
+            // --- SNACKS & SANDWICHES ---
+            { id: 13, en: "Chicken Sandwich", hi: "चिकन सैंडविच", price: 150, cat: "Snacks", type: "non-veg", img: "https://images.unsplash.com/photo-1529928520614-7c76e2d99740?q=80&w=400" },
+            { id: 14, en: "Egg Sandwich", hi: "अंडा सैंडविच", price: 130, cat: "Snacks", type: "non-veg", img: "https://images.unsplash.com/photo-1550507992-eb63ffee0847?q=80&w=400" },
+            { id: 15, en: "Chicken Cheese Club Sandwich", hi: "चिकन चीज़ क्लब सैंडविच", price: 170, cat: "Snacks", type: "non-veg", img: "https://images.unsplash.com/photo-1619096279114-bb42eb55bc91?q=80&w=400" },
+            { id: 16, en: "Boiled Egg (2 pcs)", hi: "उबले अंडे (2 पीस)", price: 60, cat: "Snacks", type: "non-veg", img: "https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=400" },
+            { id: 17, en: "Chicken Fry (2 pcs)", hi: "चिकन फ्राई (2 पीस)", price: 160, cat: "Snacks", type: "non-veg", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=400" },
+            { id: 18, en: "Omelette (2 Egg)", hi: "ऑमलेट (2 अंडा)", price: 80, cat: "Snacks", type: "non-veg", img: "https://images.unsplash.com/photo-1510629954389-c1e0da47d415?q=80&w=400" },
+
+            // --- TANDOORI STARTERS (NON-VEG) ---
+            { id: 19, en: "Tandoori Chicken (Half)", hi: "तंदूरी चिकन (हाफ)", price: 230, cat: "Tandoori Starters", type: "non-veg", img: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?q=80&w=400" },
+            { id: 20, en: "Tandoori Chicken (Full)", hi: "तंदूरी चिकन (फुल)", price: 430, cat: "Tandoori Starters", type: "non-veg", img: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?q=80&w=400" },
+            { id: 21, en: "Chicken Tikka", hi: "चिकन टिक्का", price: 330, cat: "Tandoori Starters", type: "non-veg", img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?q=80&w=400" },
+            { id: 22, en: "Chicken Malai Tikka", hi: "चिकन मलाई टिक्का", price: 330, cat: "Tandoori Starters", type: "non-veg", img: "https://images.unsplash.com/photo-1589187151032-573a91317445?q=80&w=400" },
+            { id: 23, en: "Chicken Pakora", hi: "चिकन पकोड़ा", price: 200, cat: "Tandoori Starters", type: "non-veg", img: "https://images.unsplash.com/photo-1606471191009-63994c53433b?q=80&w=400" },
+
+            // --- CHINESE SPECIAL ---
+            { id: 24, en: "Chilly Chicken", hi: "चिली चिकन", price: 220, cat: "Chinese Special", type: "non-veg", img: "https://images.unsplash.com/photo-1525755662778-989d0524087e?q=80&w=400" },
+            { id: 25, en: "Chicken Chilly Bone", hi: "चिकन चिली बोन", price: 220, cat: "Chinese Special", type: "non-veg", img: "https://images.unsplash.com/photo-1525755662778-989d0524087e?q=80&w=400" },
+            { id: 26, en: "Chicken 65", hi: "चिकन 65", price: 299, cat: "Chinese Special", type: "non-veg", img: "https://images.unsplash.com/photo-1610057099431-d73a1c9d2f2f?q=80&w=400" },
+            { id: 27, en: "Chicken Lollipop (6 pcs)", hi: "चिकन लॉलीपॉप (6 पीस)", price: 320, cat: "Chinese Special", type: "non-veg", img: "https://images.unsplash.com/photo-1628102431502-d59521369792?q=80&w=400" },
+
+            // --- CHINESE SRAYARL ---
+            { id: 28, en: "Chicken Pizza (Clux)", hi: "चिकन पिज़्ज़ा (क्लक्स)", price: 180, cat: "Fast Food", type: "non-veg", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=400" },
+            { id: 29, en: "White Cheese Pizza", hi: "व्हाइट चीज़ पिज़्ज़ा", price: 170, cat: "Fast Food", type: "non-veg", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=400" },
+            { id: 30, en: "Omelette Egg", hi: "ऑमलेट एग", price: 180, cat: "Fast Food", type: "non-veg", img: "https://images.unsplash.com/photo-1510629954389-c1e0da47d415?q=80&w=400" },
+
+            // --- VEG MAIN COURSE ---
+            { id: 30, en: "Daal Tadka", hi: "दाल तड़का", price: 160, cat: "Veg Main Course", type: "veg", img: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=400" },
+            { id: 31, en: "Dal Fry", hi: "दाल फ्राई", price: 150, cat: "Veg Main Course", type: "veg", img: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=400" },
+            { id: 32, en: "Kadai Paneer", hi: "कढ़ाई पनीर", price: 250, cat: "Veg Main Course", type: "veg", img: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?q=80&w=400" },
+            { id: 33, en: "Matar Paneer", hi: "मटर पनीर", price: 230, cat: "Veg Main Course", type: "veg", img: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?q=80&w=400" },
+            { id: 34, en: "Paneer Butter Masala", hi: "पनीर बटर मसाला", price: 240, cat: "Veg Main Course", type: "veg", img: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?q=80&w=400" },
+            { id: 35, en: "Paneer Lababdar", hi: "पनीर लबाबदार", price: 240, cat: "Veg Main Course", type: "veg", img: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?q=80&w=400" },
+            { id: 36, en: "Malai Kofta", hi: "मलाई कोफ्ता", price: 260, cat: "Veg Main Course", type: "veg", img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=400" },
+            { id: 37, en: "Mix Veg", hi: "मिक्स वेज", price: 220, cat: "Veg Main Course", type: "veg", img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=400" },
+            { id: 38, en: "Mushroom Masala", hi: "मशरूम मसाला", price: 280, cat: "Veg Main Course", type: "veg", img: "https://images.unsplash.com/photo-1533777324565-a040eb52facd?q=80&w=400" },
+            { id: 39, en: "Paneer Angara", hi: "पनीर अंगारा", price: 250, cat: "Veg Main Course", type: "veg", img: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?q=80&w=400" },
+            { id: 40, en: "Paneer Tikka Masala", hi: "पनीर टिक्का मसाला", price: 280, cat: "Veg Main Course", type: "veg", img: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?q=80&w=400" },
+
+            // --- SEASONAL & SPECIAL VEG ---
+            { id: 41, en: "Bhindi Masala (Half)", hi: "भिंडी मसाला (हाफ)", price: 100, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?q=80&w=400" },
+            { id: 42, en: "Bhindi Masala (Full)", hi: "भिंडी मसाला (फुल)", price: 180, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?q=80&w=400" },
+            { id: 43, en: "Mix Veg Seasonal (Half)", hi: "मिक्स वेज (हाफ)", price: 120, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=400" },
+            { id: 44, en: "Mix Veg Seasonal (Full)", hi: "मिक्स वेज (फुल)", price: 200, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=400" },
+            { id: 45, en: "Gajar Matar (Half)", hi: "गाजर मटर (हाफ)", price: 80, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=400" },
+            { id: 46, en: "Gajar Matar (Full)", hi: "गाजर मटर (फुल)", price: 150, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=400" },
+            { id: 47, en: "Baingan Masala (Half)", hi: "बैंगन मसाला (हाफ)", price: 80, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=400" },
+            { id: 48, en: "Baingan Masala (Full)", hi: "बैंगन मसाला (फुल)", price: 150, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=400" },
+            { id: 49, en: "Sev Bhaji / Tamatar (Half)", hi: "सेव भाजी / टमाटर (हाफ)", price: 100, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 50, en: "Sev Bhaji / Tamatar (Med)", hi: "सेव भाजी / टमाटर (मेडि.)", price: 160, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 51, en: "Sev Bhaji / Tamatar (Full)", hi: "सेव भाजी / टमाटर (फुल)", price: 200, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 52, en: "Mix Veg (Seasonal) (Half)", hi: "मिक्स वेज (सीज़नल) (हाफ)", price: 120, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=400" },
+            { id: 53, en: "Mix Veg (Seasonal) (Full)", hi: "मिक्स वेज (सीज़नल) (फुल)", price: 200, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=400" },
+            { id: 52, en: "Sev Tamatar Red (Half)", hi: "सेव टमाटर लाल (हाफ)", price: 90, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 53, en: "Sev Tamatar Red (Full)", hi: "सेव टमाटर लाल (फुल)", price: 160, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 54, en: "Sev Tamatar (Red) (Half)", hi: "सेव टमाटर (रेड) (हाफ)", price: 90, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 55, en: "Sev Tamatar (Red) (Full)", hi: "सेव टमाटर (रेड) (फुल)", price: 160, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 54, en: "Gatta Curry (Half)", hi: "गट्टा करी (हाफ)", price: 120, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 55, en: "Gatta Curry (Full)", hi: "गट्टा करी (फुल)", price: 200, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 56, en: "Kadhi Pakora (Half)", hi: "कढ़ी पकोड़ा (हाफ)", price: 100, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 57, en: "Kadhi Pakora (Full)", hi: "कढ़ी पकोड़ा (फुल)", price: 200, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 58, en: "Baingan Bharta (Half)", hi: "बैंगन भर्ता (हाफ)", price: 80, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=400" },
+            { id: 59, en: "Baingan Bharta (Full)", hi: "बैंगन भर्ता (फुल)", price: 150, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=400" },
+            { id: 60, en: "Plain / Masala Khichdi (Half)", hi: "प्लेन / मसाला खिचड़ी (हाफ)", price: 150, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 61, en: "Plain / Masala Khichdi (Full)", hi: "प्लेन / मसाला खिचड़ी (फुल)", price: 170, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 60, en: "Plain Khichdi (Half)", hi: "सादा खिचड़ी (हाफ)", price: 150, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+            { id: 61, en: "Masala Khichdi (Full)", hi: "मसाला खिचड़ी (फुल)", price: 170, cat: "Seasonal Veg", type: "veg", img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?q=80&w=400" },
+
+            // --- CHICKEN MAIN COURSE ---
+            { id: 62, en: "Butter Chicken (Qtr)", hi: "बटर चिकन (पाव)", price: 210, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1603894584202-9ca82439f05d?q=80&w=400" },
+            { id: 63, en: "Butter Chicken (Half)", hi: "बटर चिकन (हाफ)", price: 350, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1603894584202-9ca82439f05d?q=80&w=400" },
+            { id: 64, en: "Butter Chicken (Full)", hi: "बटर चिकन (फुल)", price: 620, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1603894584202-9ca82439f05d?q=80&w=400" },
+            { id: 65, en: "Malai Chicken (Qtr)", hi: "मलाई चिकन (पाव)", price: 250, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1589187151032-573a91317445?q=80&w=400" },
+            { id: 66, en: "Malai Chicken (Half)", hi: "मलाई चिकन (हाफ)", price: 430, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1589187151032-573a91317445?q=80&w=400" },
+            { id: 67, en: "Malai Chicken (Full)", hi: "मलाई चिकन (फुल)", price: 700, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1589187151032-573a91317445?q=80&w=400" },
+            { id: 68, en: "Kadai Chicken (Qtr)", hi: "कढ़ाई चिकन (पाव)", price: 199, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1596797038558-b11910da2928?q=80&w=400" },
+            { id: 69, en: "Kadai Chicken (Half)", hi: "कढ़ाई चिकन (हाफ)", price: 400, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1596797038558-b11910da2928?q=80&w=400" },
+            { id: 70, en: "Kadai Chicken (Full)", hi: "कढ़ाई चिकन (फुल)", price: 750, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1596797038558-b11910da2928?q=80&w=400" },
+            { id: 71, en: "Chicken Curry (Qtr)", hi: "चिकन करी (पाव)", price: 170, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 72, en: "Chicken Curry (Half)", hi: "चिकन करी (हाफ)", price: 340, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 73, en: "Chicken Curry (Full)", hi: "चिकन करी (फुल)", price: 700, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 74, en: "Chicken Masala (Qtr)", hi: "चिकन मसाला (पाव)", price: 180, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 75, en: "Chicken Masala (Half)", hi: "चिकन मसाला (हाफ)", price: 340, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 76, en: "Chicken Masala (Full)", hi: "चिकन मसाला (फुल)", price: 700, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 75, en: "Handi Chicken (Qtr)", hi: "हांडी चिकन (पाव)", price: 190, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 76, en: "Handi Chicken (Half)", hi: "हांडी चिकन (हाफ)", price: 420, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 77, en: "Handi Chicken (Full)", hi: "हांडी चिकन (फुल)", price: 750, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 76, en: "Chicken do Pyaza (Qtr)", hi: "चिकन दो प्याज़ा (पाव)", price: 170, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 77, en: "Chicken do Pyaza (Half)", hi: "चिकन दो प्याज़ा (हाफ)", price: 320, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 78, en: "Chicken do Pyaza (Full)", hi: "चिकन दो प्याज़ा (फुल)", price: 700, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 77, en: "Chicken Tikka Masala", hi: "चिकन टिक्का मसाला", price: 400, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 78, en: "Chicken Rara", hi: "चिकन रारा", price: 400, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?q=80&w=400" },
+            { id: 79, en: "Chicken Biryani", hi: "चिकन बिरयानी", price: 200, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1563379091339-03b21bc4a4f8?q=80&w=400" },
+            { id: 80, en: "Egg Curry (Half)", hi: "अंडा करी (हाफ)", price: 150, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1547592166-23ac45744acd?q=80&w=400" },
+            { id: 81, en: "Egg Curry (Full)", hi: "अंडा करी (फुल)", price: 200, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1547592166-23ac45744acd?q=80&w=400" },
+            { id: 82, en: "Egg Biryani", hi: "अंडा बिरयानी", price: 150, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1563379091339-03b21bc4a4f8?q=80&w=400" },
+            { id: 83, en: "Mutton Biryani", hi: "मटन बिरयानी", price: 180, cat: "Chicken Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1563379091339-03b21bc4a4f8?q=80&w=400" },
+
+            // --- MUTTON MAIN COURSE ---
+            { id: 84, en: "Mutton Rogan Josh (Qtr)", hi: "मटन रोगन जोश (पाव)", price: 240, cat: "Mutton Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1547592115-f59af4743a45?q=80&w=400" },
+            { id: 85, en: "Mutton Rogan Josh (Half)", hi: "मटन रोगन जोश (हाफ)", price: 450, cat: "Mutton Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1547592115-f59af4743a45?q=80&w=400" },
+            { id: 86, en: "Mutton Rogan Josh (Full)", hi: "मटन रोगन जोश (फुल)", price: 700, cat: "Mutton Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1547592115-f59af4743a45?q=80&w=400" },
+            { id: 87, en: "Mutton Masala (Qtr)", hi: "मटन मसाला (पाव)", price: 199, cat: "Mutton Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1547592115-f59af4743a45?q=80&w=400" },
+            { id: 88, en: "Mutton Masala (Half)", hi: "मटन मसाला (हाफ)", price: 380, cat: "Mutton Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1547592115-f59af4743a45?q=80&w=400" },
+            { id: 89, en: "Mutton Masala (Full)", hi: "मटन मसाला (फुल)", price: 700, cat: "Mutton Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1547592115-f59af4743a45?q=80&w=400" },
+            { id: 88, en: "Handi Meat (Qtr)", hi: "हांडी मीट (पाव)", price: 190, cat: "Mutton Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1547592115-f59af4743a45?q=80&w=400" },
+            { id: 89, en: "Handi Meat (Half)", hi: "हांडी मीट (हाफ)", price: 370, cat: "Mutton Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1547592115-f59af4743a45?q=80&w=400" },
+            { id: 90, en: "Handi Meat (Full)", hi: "हांडी मीट (फुल)", price: 700, cat: "Mutton Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1547592115-f59af4743a45?q=80&w=400" },
+            { id: 89, en: "Lal Maas (Qtr)", hi: "लाल मास (पाव)", price: 270, cat: "Mutton Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1632742301168-3f95e6328906?q=80&w=400" },
+            { id: 90, en: "Lal Maas (Half)", hi: "लाल मास (हाफ)", price: 520, cat: "Mutton Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1632742301168-3f95e6328906?q=80&w=400" },
+            { id: 91, en: "Lal Maas (Full)", hi: "लाल मास (फुल)", price: 1000, cat: "Mutton Main Course", type: "non-veg", img: "https://images.unsplash.com/photo-1632742301168-3f95e6328906?q=80&w=400" },
+
+            // --- SEA FOOD ---
+            { id: 92, en: "Fish Fry / Tikka (6 pcs)", hi: "फिश फ्राई / टिक्का (6 पीस)", price: 350, cat: "Sea Food", type: "non-veg", img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?q=80&w=400" },
+            { id: 92, en: "Fish Fry / Tikka", hi: "फिश फ्राई / टिक्का", price: 350, cat: "Sea Food", type: "non-veg", img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?q=80&w=400" },
+            { id: 93, en: "Fish Curry / Masala", hi: "फिश करी / मसाला", price: 420, cat: "Sea Food", type: "non-veg", img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?q=80&w=400" },
+
+            // --- VEG RICE & NOODLES ---
+            { id: 94, en: "Veg Fried Rice", hi: "वेज फ्राइड राइस", price: 160, cat: "Veg Rice & Noodles", type: "veg", img: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?q=80&w=400" },
+            { id: 95, en: "Chilly Garlic Fried Rice", hi: "चिली गार्लिक फ्राइड राइस", price: 180, cat: "Veg Rice & Noodles", type: "veg", img: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?q=80&w=400" },
+            { id: 96, en: "Basmati Plain Rice", hi: "बासमती प्लेन राइस", price: 120, cat: "Veg Rice & Noodles", type: "veg", img: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?q=80&w=400" },
+            { id: 95, en: "Jeera Rice", hi: "जीरा राइस", price: 140, cat: "Veg Rice & Noodles", type: "veg", img: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?q=80&w=400" },
+            { id: 96, en: "Veg Biryani", hi: "वेज बिरयानी", price: 180, cat: "Veg Rice & Noodles", type: "veg", img: "https://images.unsplash.com/photo-1563379091339-03b21bc4a4f8?q=80&w=400" },
+            { id: 97, en: "Veg Pulav", hi: "वेज पुलाव", price: 160, cat: "Veg Rice & Noodles", type: "veg", img: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?q=80&w=400" },
+            { id: 98, en: "Matar / Paneer Pulav", hi: "मटर / पनीर पुलाव", price: 180, cat: "Veg Rice & Noodles", type: "veg", img: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?q=80&w=400" },
+
+            // --- NON-VEG RICE & NOODLES ---
+            { id: 96, en: "Chicken Noodles", hi: "चिकन नूडल्स", price: 200, cat: "Non-Veg Rice & Noodles", type: "non-veg", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?q=80&w=400" },
+            { id: 97, en: "Chicken Mix Noodles", hi: "चिकन मिक्स नूडल्स", price: 210, cat: "Non-Veg Rice & Noodles", type: "non-veg", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?q=80&w=400" },
+            { id: 98, en: "Egg Noodles", hi: "एग नूडल्स", price: 180, cat: "Non-Veg Rice & Noodles", type: "non-veg", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?q=80&w=400" },
+            { id: 99, en: "Chicken Schezwan Noodles", hi: "चिकन शेज़वान नूडल्स", price: 180, cat: "Non-Veg Rice & Noodles", type: "non-veg", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?q=80&w=400" },
+            { id: 100, en: "Chicken Boxer Rice", hi: "चिकन बॉक्सर राइस", price: 220, cat: "Non-Veg Rice & Noodles", type: "non-veg", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?q=80&w=400" },
+            { id: 101, en: "Chicken Fried Rice", hi: "चिकन फ्राइड राइस", price: 220, cat: "Non-Veg Rice & Noodles", type: "non-veg", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?q=80&w=400" },
+
+            // --- FAST FOOD (VEG) ---
+            { id: 97, en: "Veg Sandwich", hi: "वेज सैंडविच", price: 80, cat: "Pizza & Pasta", type: "veg", img: "https://images.unsplash.com/photo-1529928520614-7c76e2d99740?q=80&w=400" },
+            { id: 98, en: "Pizza Tomato", hi: "पिज़्ज़ा टोमैटो", price: 190, cat: "Pizza & Pasta", type: "veg", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=400" },
+            { id: 99, en: "Pizza + Extra Cheese", hi: "पिज़्ज़ा + एक्स्ट्रा चीज़", price: 210, cat: "Pizza & Pasta", type: "veg", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=400" },
+            { id: 100, en: "Pizza Mushroom", hi: "पिज़्ज़ा मशरूम", price: 220, cat: "Pizza & Pasta", type: "veg", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=400" },
+            { id: 97, en: "Farm House Pizza", hi: "फार्म हाउस पिज़्ज़ा", price: 220, cat: "Pizza & Pasta", type: "veg", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=400" },
+            { id: 98, en: "Paneer Cheese Pizza", hi: "पनीर चीज़ पिज़्ज़ा", price: 260, cat: "Pizza & Pasta", type: "veg", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=400" },
+            { id: 98, en: "Red Sauce Pasta", hi: "रेड सॉस पास्ता", price: 150, cat: "Pizza & Pasta", type: "veg", img: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=400" },
+            { id: 99, en: "Cheese Pasta", hi: "चीज़ पास्ता", price: 170, cat: "Pizza & Pasta", type: "veg", img: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=400" },
+            { id: 100, en: "Red / White Cheese Pasta", hi: "रेड / व्हाइट चीज़ पास्ता", price: 160, cat: "Pizza & Pasta", type: "veg", img: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=400" },
+
+            // --- BREADS ---
+            { id: 99, en: "Tawa Roti", hi: "तवा रोटी", price: 15, cat: "Breads", type: "veg", img: "https://images.unsplash.com/photo-1533777324565-a040eb52facd?q=80&w=400" },
+            { id: 99, en: "Tandoori Roti", hi: "तंदूरी रोटी", price: 20, cat: "Breads", type: "veg", img: "https://images.unsplash.com/photo-1533777324565-a040eb52facd?q=80&w=400" },
+            { id: 100, en: "Missi Roti", hi: "मिस्सी रोटी", price: 50, cat: "Breads", type: "veg", img: "https://images.unsplash.com/photo-1533777324565-a040eb52facd?q=80&w=400" },
+            { id: 101, en: "Laccha Paratha", hi: "लच्छा पराठा", price: 50, cat: "Breads", type: "veg", img: "https://images.unsplash.com/photo-1533777324565-a040eb52facd?q=80&w=400" },
+            { id: 102, en: "Plain Naan", hi: "प्लेन नान", price: 60, cat: "Breads", type: "veg", img: "https://images.unsplash.com/photo-1601303584126-269425e743ed?q=80&w=400" },
+            { id: 100, en: "Butter Naan", hi: "बटर नान", price: 70, cat: "Breads", type: "veg", img: "https://images.unsplash.com/photo-1601303584126-269425e743ed?q=80&w=400" },
+            { id: 101, en: "Garlic Naan", hi: "गार्लिक नान", price: 80, cat: "Breads", type: "veg", img: "https://images.unsplash.com/photo-1601303584126-269425e743ed?q=80&w=400" },
+            { id: 102, en: "Gobhi / Aloo Pyaj Paratha", hi: "गोभी / आलू प्याज पराठा", price: 50, cat: "Breads", type: "veg", img: "https://images.unsplash.com/photo-1601303584126-269425e743ed?q=80&w=400" },
+            { id: 103, en: "Paneer / Mix Paratha", hi: "पनीर / मिक्स पराठा", price: 80, cat: "Breads", type: "veg", img: "https://images.unsplash.com/photo-1601303584126-269425e743ed?q=80&w=400" },
+
+            // --- BEVERAGES ---
+            { id: 102, en: "Masala / Black Tea", hi: "मसाला / ब्लैक टी", price: 30, cat: "Beverages", type: "veg", img: "https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?q=80&w=400" },
+            { id: 102, en: "Masala Tea", hi: "मसाला चाय", price: 30, cat: "Beverages", type: "veg", img: "https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?q=80&w=400" },
+            { id: 103, en: "Green / Ginger Tea", hi: "ग्रीन / जिंजर टी", price: 40, cat: "Beverages", type: "veg", img: "https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?q=80&w=400" },
+            { id: 103, en: "Hot Coffee", hi: "हॉट कॉफ़ी", price: 40, cat: "Beverages", type: "veg", img: "https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=400" },
+            { id: 104, en: "Black Coffee", hi: "ब्लैक कॉफी", price: 20, cat: "Beverages", type: "veg", img: "https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=400" },
+            { id: 105, en: "Chocolate Milk", hi: "चॉकलेट मिल्क", price: 80, cat: "Beverages", type: "veg", img: "https://images.unsplash.com/photo-1571006682858-3932d6cbe467?q=80&w=400" },
+            { id: 104, en: "Cold Coffee with Ice-cream", hi: "कोल्ड कॉफी विथ आइस-क्रीम", price: 100, cat: "Beverages", type: "veg", img: "https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=400" },
+            { id: 105, en: "Sweet Lassi", hi: "मीठी लस्सी", price: 80, cat: "Beverages", type: "veg", img: "https://images.unsplash.com/photo-1571006682858-3932d6cbe467?q=80&w=400" },
+            { id: 106, en: "Plain Lassi", hi: "प्लेन लस्सी", price: 70, cat: "Beverages", type: "veg", img: "https://images.unsplash.com/photo-1571006682858-3932d6cbe467?q=80&w=400" }
+        ];
+        let fullMenu = [];
+        let cart = [];
+
+        function getFilterPredicate(cat) {
+            const lowerCat = cat.toLowerCase();
+            if (lowerCat === 'all') return () => true;
+            if (lowerCat === 'veg') return item => item.type === 'veg';
+            if (lowerCat === 'chicken') return item => item.en.toLowerCase().includes('chicken');
+            if (lowerCat === 'mutton') return item => item.en.toLowerCase().includes('mutton');
+            if (lowerCat === 'bread') return item => item.cat.toLowerCase().includes('bread');
+            if (lowerCat === 'drinks') return item => item.cat.toLowerCase().includes('beverage');
+            return () => true;
+        }
+
+        function groupByCategory(items) {
+            return items.reduce((acc, item) => {
+                if (!acc[item.cat]) acc[item.cat] = [];
+                acc[item.cat].push(item);
+                return acc;
+            }, {});
+        }
+
+        function scrapeLayoutWidgets() {
+            let scrapedItems = [];
+            const container = document.getElementById('menu-data-container');
+            if(!container) return [];
+            const items = container.querySelectorAll('.menu-widget-item');
+
+            items.forEach(node => {
+                const title = node.querySelector('.w-title')?.textContent.trim();
+                const content = node.querySelector('.w-content')?.textContent.trim();
+
+                if(title && content) {
+                    const parts = content.split('|').map(p => p.trim());
+                    const defaultImg = "https://loremflickr.com/200/200/food";
+                    scrapedItems.push({
+                        en: title,
+                        hi: parts[0] || "Special",
+                        price: parseInt(parts[1]) || 0,
+                        cat: parts[2] || "Veg",
+                        type: (parts[2] || "veg").toLowerCase().includes('veg') ? 'veg' : 'non-veg',
+                        img: parts[3] || defaultImg
+                    });
+                }
+            });
+            return scrapedItems;
+        }
+
+        function searchMenu() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = fullMenu.filter(item =>
+                item.en.toLowerCase().includes(query) ||
+                item.cat.toLowerCase().includes(query)
+            );
+            renderMenu(filtered);
+        }
+
+        function renderMenu(items) {
+            const grid = document.getElementById('menu-grid');
+            if(items.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center p-20 opacity-40 font-bold">No items found matching your search.</div>';
+                return;
+            }
+
+            const grouped = groupByCategory(items);
+            const sections = Object.keys(grouped).map((category) => {
+                const cards = grouped[category].map((item, idx) => `
+                    <div class="food-card p-5 flex justify-between items-center cursor-pointer animate-item" style="animation-delay: ${idx*0.02}s" onclick="addToCart('${item.en}', ${item.price}, '${item.img}')">
+                        <div class="flex items-center gap-5">
+                            <img src="${item.img}" class="w-20 h-20 rounded-2xl object-cover shadow-md" />
+                            <div>
+                                <h3 class="item-title-modern leading-tight">${item.en}</h3>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase mt-1">${item.hi}</p>
+                                <p class="text-indigo-600 font-black text-xl mt-1">₹${item.price}</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900 text-white w-10 h-10 rounded-xl flex items-center justify-center shadow-lg hover:bg-yellow-400 hover:text-black transition-all">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="col-span-full">
+                        <h2 class="text-2xl font-black text-slate-800 mb-4 mt-10 uppercase tracking-wide">${category}</h2>
+                    </div>
+                    ${cards}
+                `;
+            }).join('');
+
+            grid.innerHTML = sections;
+        }
+
+        function filterMenu(cat, btn) {
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active-tab'));
+            btn.classList.add('active-tab');
+            document.getElementById('searchInput').value = '';
+
+            const predicate = getFilterPredicate(cat);
+            renderMenu(fullMenu.filter(predicate));
+        }
+
+        function addToCart(name, price, img) {
+            const item = cart.find(i => i.name === name);
+            if (item) item.qty++;
+            else cart.push({ name, price, qty: 1, img });
+            updateCart();
+            document.getElementById('billing-bar').classList.remove('translate-y-full');
+        }
+
+        function updateCart() {
+            let total = 0;
+            const list = document.getElementById('cart-items-list');
+            list.innerHTML = cart.map((item, idx) => {
+                total += (item.price * item.qty);
+                return `
+                <div class="flex justify-between items-center bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <img src="${item.img}" class="w-12 h-12 rounded-xl object-cover" />
+                        <div>
+                            <p class="font-bold text-slate-800 text-sm">${item.name}</p>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase">₹${item.price} x ${item.qty}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="font-black text-slate-800">₹${item.price * item.qty}</span>
+                        <div class="flex items-center bg-white rounded-lg border border-slate-200">
+                            <button onclick="changeQty(${idx}, -1)" class="px-2 py-1 text-red-500 font-bold text-sm">-</button>
+                            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                            <button onclick="changeQty(${idx}, 1)" class="px-2 py-1 text-green-500 font-bold text-sm">+</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            document.getElementById('grand-total').innerText = total;
+            document.getElementById('modal-total').innerText = total;
+            if(cart.length === 0) document.getElementById('billing-bar').classList.add('translate-y-full');
+        }
+
+        function changeQty(idx, val) {
+            cart[idx].qty += val;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            updateCart();
+        }
+
+        function openBill() {
+            document.getElementById('bill-modal').classList.remove('hidden');
+            document.getElementById('qr-section').classList.add('hidden');
+            document.getElementById('pay-btn').classList.remove('hidden');
+        }
+
+        function closeBill() { document.getElementById('bill-modal').classList.add('hidden'); }
+
+        function generateQR() {
+            const total = document.getElementById('grand-total').innerText;
+            const upiLink = "upi://pay?pa=" + UPI_ID + "&pn=HandiRestaurant&am=" + total + "&cu=INR";
+            document.getElementById('upi-qr').src = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" + encodeURIComponent(upiLink);
+            document.getElementById('qr-section').classList.remove('hidden');
+            document.getElementById('pay-btn').classList.add('hidden');
+        }
+
+        function shareToWhatsApp() {
+            const mobile = document.getElementById('cust-mobile').value;
+            if(!mobile) { alert("Please enter mobile number!"); return; }
+            let total = 0;
+            let billText = `*HANDI RESTAURANT JAIPUR*\\n---------------------------\\n`;
+            cart.forEach(item => {
+                const lineTotal = item.price * item.qty;
+                total += lineTotal;
+                billText += `${item.name} x ${item.qty} = ₹${lineTotal}\\n`;
+            });
+            billText += "---------------------------\\n";
+            billText += `*TOTAL BILL: ₹${total}*\\n\\n`;
+            billText += `Feedback / Review: ${REVIEW_LINK}`;
+            window.open(`https://wa.me/91${mobile}?text=${encodeURIComponent(billText)}`, '_blank');
+        }
+
+        function clearCart() { cart = []; updateCart(); closeBill(); }
+
+        window.onload = function() {
+            const widgetItems = scrapeLayoutWidgets();
+            fullMenu = widgetItems.concat(defaultMenu);
+            renderMenu(fullMenu);
+        };
+    //]]>
+    </script>
+</body>
+</html>
